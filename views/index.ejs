@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kepler Exoplanet Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">Kepler Exoplanet Explorer</h1>
+        
+        <!-- Search Form -->
+        <form action="/search" method="GET" class="mb-6">
+            <div class="flex gap-2">
+                <input type="text" name="q" placeholder="Search by Kepler name..." 
+                       class="flex-1 p-2 border rounded" value="<%= searchQuery || '' %>">
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Search</button>
+            </div>
+        </form>
+
+        <!-- Data Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="min-w-full">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="p-3 text-left">Kepler Name</th>
+                        <th class="p-3 text-left">Disposition</th>
+                        <th class="p-3 text-left">Period (days)</th>
+                        <th class="p-3 text-left">Radius (Earth)</th>
+                        <th class="p-3 text-left">Temperature (K)</th>
+                        <th class="p-3 text-left">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% keplerData.forEach(item => { %>
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3">
+                            <a href="/detail/<%= item.slug %>" class="text-blue-500 hover:underline">
+                                <%= item.kepler_name || item.kepoi_name %>
+                            </a>
+                        </td>
+                        <td class="p-3"><%= item.koi_disposition %></td>
+                        <td class="p-3"><%= item.koi_period?.toFixed(2) %></td>
+                        <td class="p-3"><%= item.koi_prad?.toFixed(2) %></td>
+                        <td class="p-3"><%= item.koi_teq?.toFixed(0) %></td>
+                        <td class="p-3">
+                            <div class="flex gap-2">
+                                <button onclick="fetchImage('<%= item._id %>')" 
+                                        class="bg-green-500 text-white px-2 py-1 rounded text-sm">
+                                    Get Image
+                                </button>
+                                <button onclick="makePrediction('<%= item._id %>')" 
+                                        class="bg-purple-500 text-white px-2 py-1 rounded text-sm">
+                                    Predict
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function fetchImage(id) {
+            try {
+                const response = await fetch(`/fetch-image/${id}`, { method: 'POST' });
+                const result = await response.json();
+                if (result.success) {
+                    alert('Image fetched and saved!');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error fetching image');
+            }
+        }
+
+        async function makePrediction(id) {
+            try {
+                const response = await fetch(`/predict/${id}`, { method: 'POST' });
+                const result = await response.json();
+                if (result.success) {
+                    alert(`Prediction: ${result.prediction} (Confidence: ${(result.confidence * 100).toFixed(1)}%)`);
+                    location.reload();
+                } else {
+                    alert('Error making prediction');
+                }
+            } catch (error) {
+                alert('Error making prediction');
+            }
+        }
+    </script>
+</body>
+</html>
